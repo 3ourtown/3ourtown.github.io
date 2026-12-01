@@ -946,7 +946,7 @@ function nextSeason(){
   const wait=DEV?0:(S.nextAt||0)-Date.now();if(wait>0){toast("아직 다음 달이 오지 않았어요. "+fmt(wait)+" 뒤에 넘어갈 수 있어요. 그동안 마을을 가꿔 보세요!");return}
   const before=pop();S.happy=calcHappy();let left=0,ret=0;
   const hs=bList().filter(x=>isHouse(x)&&!x.building);
-  hs.forEach(x=>{const B=S.b[x.k],cap=HOUSES[B.type].cap;if(!isConn(x))return;
+  hs.forEach(x=>{const B=S.b[x.k],cap=hcap(B.type);if(!isConn(x))return;
     if(B.occ>0&&S.happy>=45&&B.occ<cap)B.occ=Math.min(cap,B.occ+2);
     else if(!B.occ&&!B.wasEmpty&&S.happy>=45)B.occ=2;
     else if(!B.occ&&B.wasEmpty&&S.happy>=60){B.occ=2;B.wasEmpty=false;ret+=2}});
@@ -999,12 +999,12 @@ function update(){
   const NB=newbList();const bcard=t=>{const d=DEFS[t],dc=costOf(t),lock=isLocked(t),poor=!afford(dc);
     return '<button class="card'+(NB.includes(t)?" newb":"")+(tool===t?" on":"")+(lock?" locked":"")+(poor&&!lock?" poor":"")+(pulseOn===t?" pulse":"")+'" data-t="'+t+'" title="'+(d.tip||d.nm)+'">'+
     '<img src="assets/'+d.img+'.webp" alt=""><span class="nm">'+d.nm+(d.n>1?' <small style="font-weight:400;color:#6f675a">'+d.n+'×'+d.n+'</small>':'')+'</span>'+
-    '<span class="cost">'+COIN.replace('class="ico"','')+dc.m+(dc.w?' <img src="assets/logs.webp" alt="">'+dc.w:'')+'</span>'+
-    (lock?'<span class="lock">'+(S.unlocked?'🔒 '+DEFS[pubNext()].nm+' 먼저':'Lv '+UNLOCK.lv+' · 주민 '+UNLOCK.pop)+'</span>':'')+'</button>'};
+    (d.lm?'<span class="cost">🎁 졸업 선물</span>':'<span class="cost">'+COIN.replace('class="ico"','')+dc.m+(dc.w?' <img src="assets/logs.webp" alt="">'+dc.w:'')+'</span>')+
+    (lock?'<span class="lock">'+(d.lm?lmLockShort(t):S.unlocked?'🔒 '+DEFS[pubNext()].nm+' 먼저':'Lv '+UNLOCK.lv+' · 주민 '+UNLOCK.pop)+'</span>':'')+'</button>'};
   {const lk=t=>t!=="road"&&!!DEFS[t]&&isLocked(t);const ok=t=>t==="road"||(!isLocked(t)&&(DEFS[t].deco?(S.items[DEFS[t].deco]||0)>=DEFS[t].cost:afford(costOf(t))));const L=tcatList(TRAYCAT).map((t,i)=>[t,i]).sort((a,b)=>(lk(b[0])?0:1)-(lk(a[0])?0:1)||(ok(b[0])?1:0)-(ok(a[0])?1:0)||a[1]-b[1]).map(x=>x[0]);
     const card=t=>{if(t==="road")return '<button class="card'+(tool==="road"?" on":"")+(pulseOn==="road"?" pulse":"")+'" data-t="road" title="끌어서 길을 깔아요"><img src="assets/t_dirt.webp" alt="" style="height:30px;margin:9px 0"><span class="nm">길</span><span class="cost">'+COIN.replace('class="ico"','')+ROAD_COST+' / 칸</span></button>';
       const d=DEFS[t];if(d.deco){const lack=(S.items[d.deco]||0)<d.cost;return '<button class="card'+(tool===t?" on":"")+(lack?" poor":"")+'" data-t="'+t+'" title="'+d.nm+'"><img src="assets/'+t+'.webp" alt=""><span class="nm">'+d.nm+'</span><span class="cost">'+ic(d.deco,14)+' '+d.cost+'</span></button>'}return bcard(t)};
-    $("tcats").innerHTML=TCATS.map(([k,n])=>{const dot=k!=="deco"&&tcatList(k).some(t=>NB.includes(t))||tcatList(k).some(t=>pulseOn===t);return '<button data-c="'+k+'" class="'+(TRAYCAT===k?"on":"")+'">'+n+(dot?'<i class="tdot"></i>':'')+(k==="deco"?' <small>'+ic("seed",12)+(S.items.seed||0)+' '+ic("lantern",12)+(S.items.lantern||0)+'</small>':'')+'</button>'}).join("");
+    $("tcats").innerHTML=TCATS.filter(([k])=>k!=="lm"||(S&&S.grad)).map(([k,n])=>{const dot=k!=="deco"&&tcatList(k).some(t=>NB.includes(t))||tcatList(k).some(t=>pulseOn===t);return '<button data-c="'+k+'" class="'+(TRAYCAT===k?"on":"")+'">'+n+(dot?'<i class="tdot"></i>':'')+(k==="deco"?' <small>'+ic("seed",12)+(S.items.seed||0)+' '+ic("lantern",12)+(S.items.lantern||0)+'</small>':'')+'</button>'}).join("");
     $("tray").innerHTML=L.length?L.map(card).join(""):'<p class="fine" style="padding:14px">아직 지을 수 있는 건물이 없어요. 마을을 키우면 생겨요!</p>'}
   if(S.warn&&S.happy>=45)S.warn=null;
   {const now=Date.now();for(let i=WTHX.length-1;i>=0;i--)if(WTHX[i].until<now)WTHX.splice(i,1);
@@ -1046,7 +1046,7 @@ function quiz(type){const q=QUIZ[type];
     S.quizDone.push(type);addNote(type);update();save();$("qclose").hidden=false;$("qclose").focus()});
   $("qclose").onclick=()=>{$("veil").hidden=true;if(DEFS[type].folk)setTimeout(()=>{update();folkStageMsg()},300)}}
 function showInfo(x){const B=S.b[x.k];if(!B){sel=null;$("info").hidden=true;return}const el=$("info");el.hidden=false;
-  if(isHouse(B)){const hd=HOUSES[B.type];let html='<button class="x" id="infox" aria-label="닫기">×</button><h4>'+hd.nm+'</h4><div class="sub">'+(B.building?"공사 중이에요":("주민 "+(B.occ||0)+" / "+hd.cap+"명 · 이 집 행복 "+houseHappy({...x,...B})))+'</div>'+(B.building?'':(m=>m.length?'<div class="fine" style="color:#c8503b">가까이 없어요: '+m.map(t=>RICO[t]+" "+RNM[t]).join(", ")+'</div>':'<div class="fine" style="color:#2f7a55">필요한 시설이 모두 가까이 있어요 👍</div>')(houseMiss({...x,...B})));
+  if(isHouse(B)){const hd=HOUSES[B.type];let html='<button class="x" id="infox" aria-label="닫기">×</button><h4>'+hd.nm+'</h4><div class="sub">'+(B.building?"공사 중이에요":("주민 "+(B.occ||0)+" / "+hcap(B.type)+"명 · 이 집 행복 "+houseHappy({...x,...B})))+'</div>'+(B.building?'':(m=>m.length?'<div class="fine" style="color:#c8503b">가까이 없어요: '+m.map(t=>RICO[t]+" "+RNM[t]).join(", ")+'</div>':'<div class="fine" style="color:#2f7a55">필요한 시설이 모두 가까이 있어요 👍</div>')(houseMiss({...x,...B})));
     const ups=UPG[B.type]||[];
     if(!B.building&&ups.length){html+='<div class="fine">이 집을 바꿀 수 있어요. 바꾸려면 근처에 필요한 장소가 있어야 해요.</div>';
       ups.forEach((u,i)=>{const h2=HOUSES[u.to],nearOk=nearType(x.r,x.c,u.near,u.r),lvOk=S.level>=u.lv,ok=nearOk&&lvOk&&afford(u);
@@ -2021,7 +2021,7 @@ function markKnown(t){if(!S.knownB||!t)return;if(t==="folk"){coachHide();return}
 function newbList(){if(!S||!S.knownB)return [];return availBuilds().filter(t=>!S.knownB.includes(t))}
 let COACH=null;
 function coachHide(){COACH=null;const c=$("coach");if(c)c.hidden=true}
-function coachTick(){const L=[typeof u3Check==="function"&&u3Check,typeof dinoHint==="function"&&dinoHint,typeof hallHint==="function"&&hallHint,typeof pubTick==="function"&&pubTick,typeof dripTick==="function"&&dripTick,typeof gradeHint==="function"&&gradeHint,typeof moneyTipTick==="function"&&moneyTipTick,typeof noticeTick==="function"&&noticeTick,typeof pierTick==="function"&&pierTick,typeof gradCheck==="function"&&gradCheck];
+function coachTick(){const L=[typeof u3Check==="function"&&u3Check,typeof dinoHint==="function"&&dinoHint,typeof hallHint==="function"&&hallHint,typeof pubTick==="function"&&pubTick,typeof dripTick==="function"&&dripTick,typeof gradeHint==="function"&&gradeHint,typeof moneyTipTick==="function"&&moneyTipTick,typeof noticeTick==="function"&&noticeTick,typeof pierTick==="function"&&pierTick,typeof gradCheck==="function"&&gradCheck,typeof lmTick==="function"&&lmTick];
   for(const fn of L){if(!fn)continue;try{fn()}catch(e){if(!coachTick.err)console.warn("tick",fn.name,e);coachTick.err=1}}if($("veil").hidden&&$("elder").hidden&&typeof covTip==="function")covTip();const el=$("coach");if(!el)return;if(!S||S.tut<3||!$("veil").hidden||!$("elder").hidden||ghost||tool){el.hidden=true;return}
   const nb=newbList();if(!nb.length){el.hidden=true;return}const here=t=>!!document.querySelector('#tray .card[data-t="'+t+'"]');const t=nb.find(here)||nb[0];
   let target=null,txt="";
@@ -2189,9 +2189,40 @@ function gradShow(first){const img=snapVillage(700),nick=(typeof ACCT!=="undefin
     '<p>위 이장님은 「우리 마을 이장님」에서 마을의 옛이야기를 찾고, 옛날과 오늘날의 생활을 되살리고, 서로 다른 문화를 존중하는 마을을 가꾸었기에 이 졸업장을 드립니다.</p>'+
     '<ul class="cert-tl">'+tl.map(t=>'<li>'+t.y+'년차 '+t.m+'월 · '+t.t+'</li>').join("")+'</ul><p class="cert-d">'+g.y+'년차 '+g.m+'월 · 마을 어르신 드림 · 주민 '+pop()+'명 · '+GRADES[S.grade||0].nm+'</p></div>'+
     '<div class="mfest" style="margin-top:10px"><b>졸업해도 마을은 계속돼요!</b><span>집을 늘리고, 동네마다 시설을 짓고, 명절 놀이와 꾸미기를 계속하며 마을을 더 발전시킬 수 있어요. 이 마을은 나중에 4학년 「우리 도시 시장님」에서 도시로 키울 수 있도록 소중히 보관해 둘게요.</span></div>'+
+    '<div class="mfest" style="margin-top:8px"><b>🎁 졸업 선물: 🗼 랜드마크</b><span>세계의 유명한 건물 중 하나를 골라 마을에 세울 수 있어요. 건설 칸의 🗼 랜드마크를 눌러 보세요!</span></div>'+
     '<div class="row"><button class="ghost" id="cgo">마을 자랑하기</button><button id="cx">계속 마을 가꾸기</button></div>';
   $("veil").hidden=false;$("cx").onclick=()=>{$("veil").hidden=true};$("cgo").onclick=()=>{$("veil").hidden=true;boastOpen()};
   if(first){sfx("level");S.money+=100;gainXP(50);try{localStorage.setItem("ijang-grad-"+((typeof ACCT!=="undefined"&&ACCT.id)||"local"),JSON.stringify(S))}catch(e){}save();update()}}
+
+/* ---------- 졸업생 랜드마크 (졸업 선물 + 주민 300·500·1,000명마다 하나 더) ---------- */
+const LM3=[
+ {k:"lm_sejong",nm:"세종대왕 광장",n:3,wh:"🇰🇷 서울",info:"한글을 만든 세종대왕 동상과 해시계·측우기가 있는 광장이에요."},
+ {k:"lm_pyramid",nm:"피라미드",n:3,wh:"🇪🇬 이집트",info:"아주 먼 옛날 왕의 무덤으로 만든 거대한 돌 건축물이에요."},
+ {k:"lm_ball",nm:"야구장",n:3,wh:"🇰🇷 우리나라",info:"온 마을 사람들이 모여 야구를 응원하는 큰 경기장이에요."},
+ {k:"lm_sungnye",nm:"숭례문",n:2,wh:"🇰🇷 서울",info:"조선 때 한양 도성의 남쪽 큰 문이에요. 나무 기둥과 기와지붕이 멋져요."},
+ {k:"lm_opera",nm:"오페라하우스",n:2,wh:"🇦🇺 오스트레일리아 시드니",info:"바닷가에 있는 공연장이에요. 하얀 지붕이 돛단배처럼 생겼어요."},
+ {k:"lm_liberty",nm:"자유의 여신상",n:2,wh:"🇺🇸 미국 뉴욕",info:"프랑스가 미국에 선물한 커다란 구리 동상이에요. 손에 횃불을 들고 있어요."},
+ {k:"lm_eiffel",nm:"에펠탑",n:2,wh:"🇫🇷 프랑스 파리",info:"쇠로 만든 아주 높은 탑이에요. 처음엔 박람회 때 잠깐 세우려던 탑이었어요."}];
+const LM3K={},LM3_STEPS=[300,500,1000];
+Object.assign(META,{"lm_sejong":{"w":520,"h":286,"ax":0.4996,"ay":0.9958},"lm_pyramid":{"w":520,"h":289,"ax":0.5,"ay":0.995},"lm_ball":{"w":518,"h":267,"ax":0.5,"ay":0.995},"lm_sungnye":{"w":522,"h":370,"ax":0.5005,"ay":0.9963},"lm_opera":{"w":521,"h":278,"ax":0.5,"ay":0.9934},"lm_liberty":{"w":521,"h":364,"ax":0.5,"ay":0.995},"lm_eiffel":{"w":521,"h":472,"ax":0.5,"ay":0.995}});
+LM3.forEach(L=>{LM3K[L.k]=L;DEFS[L.k]={nm:L.nm,img:L.k,n:L.n,fill:1,m:0,w:0,xp:20,lm:1,tip:"🎓 졸업 선물 · "+L.wh+" · "+L.info+" 세우면 모든 집의 최대 주민이 10% 늘어요."}});
+TCATS.push(["lm","🗼 랜드마크"]);
+function lmAllow(){if(!S||!S.grad)return 0;return 1+LM3_STEPS.filter(p=>pop()>=p).length}
+function lmBuiltList(){return bList().filter(x=>LM3K[x.type])}
+function lmBoost(){return 1+0.1*lmBuiltList().length}
+function hcap(t){return Math.ceil(+(HOUSES[t].cap*lmBoost()).toFixed(2))}
+function lmNextStep(){const p=pop();return LM3_STEPS.find(x=>p<x)}
+{const _tl=tcatList;tcatList=function(c){if(c==="lm")return S&&S.grad?LM3.map(L=>L.k):[];return _tl(c)}}
+{const _to=tcatOf;tcatOf=function(t){if(LM3K[t])return "lm";return _to(t)}}
+{const _il=isLocked;isLocked=function(t){if(LM3K[t])return !S.grad||lmBuiltList().some(x=>x.type===t)||lmBuiltList().length>=lmAllow();return _il.apply(this,arguments)}}
+{const _lm=lockMsg;lockMsg=function(t){if(LM3K[t]){if(!S.grad)return "졸업장을 받으면 세울 수 있어요.";if(lmBuiltList().some(x=>x.type===t))return "이미 세웠어요. 랜드마크는 종류마다 하나씩만 세울 수 있어요.";const nx=lmNextStep();return nx?"주민 "+nx.toLocaleString()+"명이 되면 랜드마크를 하나 더 세울 수 있어요.":"랜드마크를 모두 세웠어요!"}return _lm(t)}}
+function lmLockShort(t){if(lmBuiltList().some(x=>x.type===t))return "✓ 세웠어요";const nx=lmNextStep();return nx?"🔒 주민 "+nx.toLocaleString()+"명":"🔒"}
+{const _pl=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;const res=_pl.apply(this,arguments);try{if(LM3K[t]&&Object.keys(S.b).length>n0){const L=LM3K[t];setTool(null);tlAdd(L.nm+"을(를) 세웠어요");save();update();sfx("level");
+  setTimeout(()=>modal("🗼 "+L.nm,'<div style="text-align:center"><img src="assets/'+t+'.webp" alt="'+L.nm+'" style="max-height:170px;max-width:100%"></div><p style="font-size:17px"><b>'+L.wh+'</b></p><p>'+L.info+'</p><p><b>🏠 유명한 건물이 생겨서 마을에 살고 싶은 사람이 늘었어요!</b> 모든 집의 최대 주민이 <b>10%</b> 늘어요. (지금 +'+Math.round((lmBoost()-1)*100)+'%)</p>'+(lmNextStep()&&lmBuiltList().length<LM3.length?'<p class="fine">주민 '+lmNextStep().toLocaleString()+'명이 되면 랜드마크를 하나 더 세울 수 있어요.</p>':''),[{t:"좋아요!"}]),500)}}catch(e){}return res}}
+function lmTick(){if(!S||!S.grad||!$("veil").hidden||!$("elder").hidden)return;const a=lmAllow();if((S.lmTold||0)>=a)return;const first=!S.lmTold;S.lmTold=a;save();
+  if(lmBuiltList().length>=a)return;
+  if(first)modal("🎁 졸업 선물 · 랜드마크",'<p>졸업한 이장님만 세울 수 있는 <b>🗼 랜드마크</b>가 열렸어요! 세종대왕 광장, 피라미드, 숭례문, 오페라하우스 같은 세계의 유명한 건물 중 <b>하나를 골라</b> 마을에 세워 보세요.</p><ul><li>랜드마크를 세우면 <b>모든 집의 최대 주민이 10%씩</b> 늘어요.</li><li>주민이 <b>300 · 500 · 1,000명</b>이 될 때마다 하나씩 더 세울 수 있어요.</li></ul><p class="fine">아래 건설 칸의 <b>🗼 랜드마크</b>를 눌러요.</p>',[{t:"랜드마크 보러 가기",f:()=>{TRAYCAT="lm";update()}}]);
+  else toast("🗼 주민이 늘어서 랜드마크를 하나 더 세울 수 있어요!")}
 
 /* ---------- 하루 놀이 시간 제한 (기본 1시간, 기기별 설정) ---------- */
 const PL_DEF=60;let PL_LAST=Date.now(),PL_BLOCK=false;
