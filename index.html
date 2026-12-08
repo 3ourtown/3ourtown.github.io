@@ -855,7 +855,14 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
     '<div class="pact"><h4>주민이 늘면 한 달에 들어오는 돈</h4>'+ex.map(([n,m])=>'<div class="fbar"><div><span>주민 '+n+'명</span><b>약 '+m+'원</b></div><span class="tr"><i style="width:'+Math.round(m/125*100)+'%"></i></span></div>').join("")+'<p class="fine">행복이 60쯤일 때 예시예요. 행복이 높으면 더 많이 들어와요.</p></div>'+
     '<p>처음에는 돈이 조금씩 들어오지만, 주민이 늘면 금방 넉넉해져요. <b>참을성 있게 마을을 키워 보세요!</b></p><p class="fine">지금 우리 마을: 주민 '+pop()+'명 · 행복 '+Math.round(S.happy)+' · 다음 달 살림 돈 약 '+(Math.round(pop()*2*S.happy/100)+5)+'원</p>',[{t:"알겠어요!"}])}
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
-const NOTICES=[{id:"lm1202",until:"20261231",when:()=>true,t:"📢 운영자 알림 · 🗼 랜드마크 칸이 생겼어요!",
+const NOTICES=[{id:"city1208",until:"20261231",when:()=>!!(S&&S.grad),t:"📢 운영자 알림 · 4학년 「우리 도시 시장님」이 열렸어요!",
+  b:'<p>🎓 <b>졸업장을 받은 이장님</b>, 정말 축하해요! 마을을 멋지게 키운 이장님들께 특별히 알려 드려요.</p>'+
+    '<p>4학년 사회 게임 <b>「우리 도시 시장님」</b>이 새로 열렸어요. 이번에는 마을이 아니라 <b>도시</b>를 키우는 <b>시장님</b>이 되어 보는 게임이에요. 공장과 항구, 버스, 세계의 랜드마크까지 기다리고 있어요!</p>'+
+    '<p style="text-align:center;font-size:17px;margin:10px 0"><b>🔗 4ourcity.github.io</b></p>'+
+    '<div class="mfest"><b>🙋 꼭 먼저 선생님께 허락을 받아요!</b><span>「우리 도시 시장님」은 4학년 게임이에요. 해 보고 싶으면 <b>담임 선생님께 먼저 여쭤보고</b>, 허락을 받은 뒤에 들어가 주세요. 수업 시간에는 선생님이 정해 준 활동을 먼저 해요.</span></div>'+
+    '<p class="fine">「우리 도시 시장님」을 해도 「우리 마을 이장님」 마을은 그대로 남아 있어요.</p>',
+  go:{t:"🏙️ 우리 도시 시장님 열기",f:()=>{try{window.open("https://4ourcity.github.io/","_blank","noopener")}catch(e){}}}},
+  {id:"lm1202",until:"20261231",when:()=>true,t:"📢 운영자 알림 · 🗼 랜드마크 칸이 생겼어요!",
   b:'<p>건설 칸에 <b>🗼 랜드마크</b>가 새로 생겼어요! 세종대왕 광장, 피라미드, 숭례문, 오페라하우스처럼 <b>세계의 유명한 건물</b>을 마을에 세울 수 있어요.</p>'+
     '<ul><li>🎓 랜드마크는 <b>졸업장을 받은 이장님</b>이 세울 수 있어요. 졸업하면 하나를 선물로 고르고, 주민이 300·500·1,000명이 될 때마다 하나씩 더 세울 수 있어요.</li><li>🏠 랜드마크를 세우면 <b>모든 집에 사람이 더 많이</b> 살 수 있어요.</li></ul>'+
     '<div style="text-align:center;margin:8px 0"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:150px;max-width:100%"></div>'+
