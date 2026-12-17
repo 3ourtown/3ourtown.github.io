@@ -857,7 +857,7 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
 const NOTICES=[{id:"apt1217",until:"20261231",when:()=>true,t:"📢 운영자 알림 · 🏢 아파트 모양을 고를 수 있어요!",
   b:'<p>이제 아파트를 <b>5가지 모양</b>으로 지을 수 있어요!</p>'+
-    '<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0;background:#e8f0e2;border-radius:12px;padding:10px 6px">'+["apt","apt4a","apt4b","apt4c","apt4d"].map(n=>'<img src="assets/'+n+'.webp" alt="" style="height:90px">').join("")+'</div>'+
+    '<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0;background:#e8f0e2;border-radius:12px;padding:10px 6px">'+["apt","apt5a","apt5b","apt5c","apt5d"].map(n=>'<img src="assets/'+n+'.webp" alt="" style="height:90px">').join("")+'</div>'+
     '<ul><li>이미 지은 아파트도 자리마다 여러 모양으로 바뀌었어요. 마을을 한번 둘러보세요!</li>'+
     '<li>마음에 드는 모양이 있으면 <b>아파트를 누르고</b> 아래 <b>「아파트 모양 고르기」</b>에서 골라요.</li>'+
     '<li>모양을 바꾸는 데는 <b>돈이 들지 않아요</b>.</li></ul>'+
@@ -2792,8 +2792,8 @@ function start(data){
     const use=window.claude&&typeof window.claude.use==="function"?window.claude.use("db").catch(()=>null):fbInit();
     Promise.race([use,new Promise(r=>setTimeout(()=>r(null),9000))]).then(db=>{ACCT.db=db||null;acctHome();try{playMark()}catch(e){}})})}
 /* 12/17: 아파트 모양 고르기 — 원래 그림 + 4가지 새 그림. 고르지 않은 아파트는 자리마다 저절로 섞여 보여요. 집을 누르면 돈 없이 바꿔요 */
-const APTSTY=["apt","apt4a","apt4b","apt4c","apt4d"];
-Object.assign(META,{"apt4a":{"w":520,"h":898,"ax":0.4969,"ay":0.9993},"apt4b":{"w":520,"h":899,"ax":0.4983,"ay":0.9986},"apt4c":{"w":520,"h":898,"ax":0.4983,"ay":0.9985},"apt4d":{"w":520,"h":898,"ax":0.4991,"ay":0.9985}});
+const APTSTY=["apt","apt5a","apt5b","apt5c","apt5d"];/* 12/17: 똑바로 선 새 그림(제미나이)으로 바꿈 */
+Object.assign(META,{"apt5a": {"w": 520, "h": 1070, "ax": 0.5, "ay": 0.9998}, "apt5b": {"w": 520, "h": 1125, "ax": 0.5, "ay": 1.0}, "apt5c": {"w": 520, "h": 1123, "ax": 0.5, "ay": 0.9996}, "apt5d": {"w": 520, "h": 1142, "ax": 0.5, "ay": 0.9999}});Object.assign(META,{"apt4a":{"w":520,"h":898,"ax":0.4969,"ay":0.9993},"apt4b":{"w":520,"h":899,"ax":0.4983,"ay":0.9986},"apt4c":{"w":520,"h":898,"ax":0.4983,"ay":0.9985},"apt4d":{"w":520,"h":898,"ax":0.4991,"ay":0.9985}});
 {const _hi=houseImg;houseImg=function(B){try{if(B&&B.type==="apt"){const i=B.sty!=null?B.sty:(B.r!=null?Math.floor(hsh(B.r,B.c,77)*APTSTY.length):0);return APTSTY[i%APTSTY.length]}}catch(e){}return _hi(B)}}
 {const _si=showInfo;showInfo=function(x){_si.apply(this,arguments);try{const B=S.b[x.k];if(!B||B.type!=="apt"||B.building)return;const el=$("info");
   const cur=APTSTY.indexOf(houseImg({...B,r:x.r,c:x.c}));
