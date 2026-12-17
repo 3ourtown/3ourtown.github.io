@@ -855,7 +855,14 @@ function moneyTipTick(){if(!S||S.moneyTip||(S.tut||0)<3||(S.seasonsTotal||0)<1||
     '<div class="pact"><h4>주민이 늘면 한 달에 들어오는 돈</h4>'+ex.map(([n,m])=>'<div class="fbar"><div><span>주민 '+n+'명</span><b>약 '+m+'원</b></div><span class="tr"><i style="width:'+Math.round(m/125*100)+'%"></i></span></div>').join("")+'<p class="fine">행복이 60쯤일 때 예시예요. 행복이 높으면 더 많이 들어와요.</p></div>'+
     '<p>처음에는 돈이 조금씩 들어오지만, 주민이 늘면 금방 넉넉해져요. <b>참을성 있게 마을을 키워 보세요!</b></p><p class="fine">지금 우리 마을: 주민 '+pop()+'명 · 행복 '+Math.round(S.happy)+' · 다음 달 살림 돈 약 '+(Math.round(pop()*2*S.happy/100)+5)+'원</p>',[{t:"알겠어요!"}])}
 function itemInfo(){modal("모은 재료",'<div class="pact">'+["seed","lantern","fossil","slide"].map(k=>'<div class="pc" style="flex-direction:row;align-items:center;gap:10px">'+ic(k,34)+'<span style="display:flex;flex-direction:column"><b>'+ITEMS[k].nm+' '+(S.items[k]||0)+'개</b><span>'+ITEMS[k].use+'</span></span></div>').join("")+'</div><p class="fine">재료는 이달의 행사에서 모아요.</p>',[{t:"이달의 행사",ghost:true,f:()=>setTimeout(()=>{eventOpen();update()},50)},{t:"닫기"}])}
-const NOTICES=[{id:"city1208",until:"20261231",when:()=>!!(S&&S.grad),t:"📢 운영자 알림 · 4학년 「우리 도시 시장님」이 열렸어요!",
+const NOTICES=[{id:"apt1217",until:"20261231",when:()=>true,t:"📢 운영자 알림 · 🏢 아파트 모양을 고를 수 있어요!",
+  b:'<p>이제 아파트를 <b>5가지 모양</b>으로 지을 수 있어요!</p>'+
+    '<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0;background:#e8f0e2;border-radius:12px;padding:10px 6px">'+["apt","apt4a","apt4b","apt4c","apt4d"].map(n=>'<img src="assets/'+n+'.webp" alt="" style="height:90px">').join("")+'</div>'+
+    '<ul><li>이미 지은 아파트도 자리마다 여러 모양으로 바뀌었어요. 마을을 한번 둘러보세요!</li>'+
+    '<li>마음에 드는 모양이 있으면 <b>아파트를 누르고</b> 아래 <b>「아파트 모양 고르기」</b>에서 골라요.</li>'+
+    '<li>모양을 바꾸는 데는 <b>돈이 들지 않아요</b>.</li></ul>'+
+    '<p>알록달록 멋진 아파트 마을을 만들어 📸 자랑에도 올려 보세요!</p>'},
+  {id:"city1208",until:"20261231",when:()=>!!(S&&S.grad),t:"📢 운영자 알림 · 4학년 「우리 도시 시장님」이 열렸어요!",
   b:'<p>🎓 <b>졸업장을 받은 이장님</b>, 정말 축하해요! 마을을 멋지게 키운 이장님들께 특별히 알려 드려요.</p>'+
     '<p>4학년 사회 게임 <b>「우리 도시 시장님」</b>이 새로 열렸어요. 이번에는 마을이 아니라 <b>도시</b>를 키우는 <b>시장님</b>이 되어 보는 게임이에요. 공장과 항구, 버스, 세계의 랜드마크까지 기다리고 있어요!</p>'+
     '<p style="text-align:center;font-size:17px;margin:10px 0"><b>🔗 4ourcity.github.io</b></p>'+
