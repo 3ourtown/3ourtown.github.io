@@ -2784,6 +2784,14 @@ function start(data){
     acctShow('<p>마을 장부를 펴는 중…</p>');
     const use=window.claude&&typeof window.claude.use==="function"?window.claude.use("db").catch(()=>null):fbInit();
     Promise.race([use,new Promise(r=>setTimeout(()=>r(null),9000))]).then(db=>{ACCT.db=db||null;acctHome();try{playMark()}catch(e){}})})}
+/* 12/17: 아파트 모양 고르기 — 원래 그림 + 4가지 새 그림. 고르지 않은 아파트는 자리마다 저절로 섞여 보여요. 집을 누르면 돈 없이 바꿔요 */
+const APTSTY=["apt","apt4a","apt4b","apt4c","apt4d"];
+Object.assign(META,{"apt4a":{"w":520,"h":898,"ax":0.4969,"ay":0.9993},"apt4b":{"w":520,"h":899,"ax":0.4983,"ay":0.9986},"apt4c":{"w":520,"h":898,"ax":0.4983,"ay":0.9985},"apt4d":{"w":520,"h":898,"ax":0.4991,"ay":0.9985}});
+{const _hi=houseImg;houseImg=function(B){try{if(B&&B.type==="apt"){const i=B.sty!=null?B.sty:(B.r!=null?Math.floor(hsh(B.r,B.c,77)*APTSTY.length):0);return APTSTY[i%APTSTY.length]}}catch(e){}return _hi(B)}}
+{const _si=showInfo;showInfo=function(x){_si.apply(this,arguments);try{const B=S.b[x.k];if(!B||B.type!=="apt"||B.building)return;const el=$("info");
+  const cur=APTSTY.indexOf(houseImg({...B,r:x.r,c:x.c}));
+  el.insertAdjacentHTML("beforeend",'<div class="fine" style="margin-top:8px">아파트 모양 고르기 (돈이 들지 않아요)</div><div class="sw" style="flex-wrap:wrap">'+APTSTY.map((im,i)=>'<button class="aptsty" data-i="'+i+'" style="width:46px;height:46px;padding:2px;border-radius:10px;border:2px solid '+(i===cur?'#2f7a55':'#ddd')+';background:#fff"><img src="assets/'+im+'.webp" alt="" style="max-width:100%;max-height:100%"></button>').join("")+'</div>');
+  el.querySelectorAll(".aptsty").forEach(b=>b.onclick=()=>{const BB=S.b[x.k];BB.sty=+b.dataset.i;need(APTSTY[BB.sty]);save();showInfo({...x,...BB})})}catch(e){}}}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 })();
