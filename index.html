@@ -862,6 +862,11 @@ const NOTICES=[{id:"apt1217",until:"20261231",when:()=>true,t:"📢 운영자 �
     '<li>마음에 드는 모양이 있으면 <b>아파트를 누르고</b> 아래 <b>「아파트 모양 고르기」</b>에서 골라요.</li>'+
     '<li>모양을 바꾸는 데는 <b>돈이 들지 않아요</b>.</li></ul>'+
     '<p>알록달록 멋진 아파트 마을을 만들어 📸 자랑에도 올려 보세요!</p>'},
+  {id:"xmas0131",until:"20270131",when:()=>!xmasBuilt(),t:"📢 운영자 알림 · 🎄 크리스마스 트리 선물 기간이 늘었어요!",
+  b:'<div style="text-align:center;margin:6px 0"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:140px;max-width:100%"></div>'+
+    '<p>크리스마스 트리 선물을 <b>1월 31일까지</b> 받을 수 있게 되었어요! 아직 트리를 세우지 않았다면 「🗼 랜드마크」 칸에서 <b>공짜로 하나</b> 세워 보세요.</p>'+
+    '<p class="fine">트리를 세우면 마을 사람들의 행복이 조금 올라요. 1월이 지나도 트리는 그대로 남아요.</p>',
+  go:{t:"🗼 랜드마크 칸 보기",f:()=>{TRAYCAT="lm";update()}}},
   {id:"city1208",until:"20261231",when:()=>!!(S&&S.grad),t:"📢 운영자 알림 · 4학년 「우리 도시 시장님」이 열렸어요!",
   b:'<p>🎓 <b>졸업장을 받은 이장님</b>, 정말 축하해요! 마을을 멋지게 키운 이장님들께 특별히 알려 드려요.</p>'+
     '<p>4학년 사회 게임 <b>「우리 도시 시장님」</b>이 새로 열렸어요. 이번에는 마을이 아니라 <b>도시</b>를 키우는 <b>시장님</b>이 되어 보는 게임이에요. 공장과 항구, 버스, 세계의 랜드마크까지 기다리고 있어요!</p>'+
@@ -873,7 +878,7 @@ const NOTICES=[{id:"apt1217",until:"20261231",when:()=>true,t:"📢 운영자 �
   b:'<p>건설 칸에 <b>🗼 랜드마크</b>가 새로 생겼어요! 세종대왕 광장, 피라미드, 숭례문, 오페라하우스처럼 <b>세계의 유명한 건물</b>을 마을에 세울 수 있어요.</p>'+
     '<ul><li>🎓 랜드마크는 <b>졸업장을 받은 이장님</b>이 세울 수 있어요. 졸업하면 하나를 선물로 고르고, 주민이 300·500·1,000명이 될 때마다 하나씩 더 세울 수 있어요.</li><li>🏠 랜드마크를 세우면 <b>모든 집에 사람이 더 많이</b> 살 수 있어요.</li></ul>'+
     '<div style="text-align:center;margin:8px 0"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:150px;max-width:100%"></div>'+
-    '<p>🎄 그리고 <b>12월을 맞아 모든 이장님께 크리스마스 트리를 선물</b>로 드려요! 12월 안에 랜드마크 칸에서 공짜로 하나 세울 수 있어요.</p>',
+    '<p>🎄 그리고 <b>12월을 맞아 모든 이장님께 크리스마스 트리를 선물</b>로 드려요! <b>1월 31일까지</b> 랜드마크 칸에서 공짜로 하나 세울 수 있어요.</p>',
   go:{t:"🗼 랜드마크 칸 보기",f:()=>{TRAYCAT="lm";update()}}},
   {id:"feat1201",daily:true,until:"20261202",when:()=>true,t:"📢 운영자 알림 · 이렇게 멋진 마을이 있어요!",
   b:'<p><b>중산초 · 윤반찬</b> 이장님이 만든 마을이에요. 정말 멋지죠?</p>'+
@@ -1019,7 +1024,7 @@ function update(){
   const NB=newbList();const bcard=t=>{const d=DEFS[t],dc=costOf(t),lock=isLocked(t),poor=!afford(dc);
     return '<button class="card'+(NB.includes(t)?" newb":"")+(tool===t?" on":"")+(lock?" locked":"")+(poor&&!lock?" poor":"")+(pulseOn===t?" pulse":"")+'" data-t="'+t+'" title="'+(d.tip||d.nm)+'">'+
     '<img src="assets/'+d.img+'.webp" alt=""><span class="nm">'+d.nm+(d.n>1?' <small style="font-weight:400;color:#6f675a">'+d.n+'×'+d.n+'</small>':'')+'</span>'+
-    (d.xmas?'<span class="cost">🎄 12월 선물</span>':d.lm?'<span class="cost">🎁 졸업 선물</span>':'<span class="cost">'+COIN.replace('class="ico"','')+dc.m+(dc.w?' <img src="assets/logs.webp" alt="">'+dc.w:'')+'</span>')+
+    (d.xmas?'<span class="cost">🎄 겨울 선물</span>':d.lm?'<span class="cost">🎁 졸업 선물</span>':'<span class="cost">'+COIN.replace('class="ico"','')+dc.m+(dc.w?' <img src="assets/logs.webp" alt="">'+dc.w:'')+'</span>')+
     (lock?'<span class="lock">'+(d.lm||d.xmas?lmLockShort(t):S.unlocked?'🔒 '+DEFS[pubNext()].nm+' 먼저':'Lv '+UNLOCK.lv+' · 주민 '+UNLOCK.pop)+'</span>':'')+'</button>'};
   {const lk=t=>t!=="road"&&!!DEFS[t]&&isLocked(t);const ok=t=>t==="road"||(!isLocked(t)&&(DEFS[t].deco?(S.items[DEFS[t].deco]||0)>=DEFS[t].cost:afford(costOf(t))));const L=tcatList(TRAYCAT).map((t,i)=>[t,i]).sort((a,b)=>(lk(b[0])?0:1)-(lk(a[0])?0:1)||(ok(b[0])?1:0)-(ok(a[0])?1:0)||a[1]-b[1]).map(x=>x[0]);
     const card=t=>{if(t==="road")return '<button class="card'+(tool==="road"?" on":"")+(pulseOn==="road"?" pulse":"")+'" data-t="road" title="끌어서 길을 깔아요"><img src="assets/t_dirt.webp" alt="" style="height:30px;margin:9px 0"><span class="nm">길</span><span class="cost">'+COIN.replace('class="ico"','')+ROAD_COST+' / 칸</span></button>';
@@ -2226,8 +2231,8 @@ const LM3=[
 const LM3K={},LM3_STEPS=[300,500,1000];
 Object.assign(META,{"lm_sejong":{"w":520,"h":286,"ax":0.4996,"ay":0.9958},"lm_pyramid":{"w":520,"h":289,"ax":0.5,"ay":0.995},"lm_ball":{"w":518,"h":267,"ax":0.5,"ay":0.995},"lm_sungnye":{"w":522,"h":370,"ax":0.5005,"ay":0.9963},"lm_opera":{"w":521,"h":278,"ax":0.5,"ay":0.9934},"lm_liberty":{"w":521,"h":364,"ax":0.5,"ay":0.995},"lm_eiffel":{"w":521,"h":472,"ax":0.5,"ay":0.995}});
 Object.assign(META,{"lm_xmas":{"w":520,"h":531,"ax":0.4976,"ay":0.97}});
-DEFS.lm_xmas={nm:"크리스마스 트리",img:"lm_xmas",n:2,fill:1,m:0,w:0,xp:10,xmas:1,tip:"🎄 12월 선물 · 모든 이장님께 하나씩 드려요. 마을이 크리스마스 분위기로 반짝이고 행복이 조금 올라요."};
-function isDecM(){return new Date().getMonth()===11}
+DEFS.lm_xmas={nm:"크리스마스 트리",img:"lm_xmas",n:2,fill:1,m:0,w:0,xp:10,xmas:1,tip:"🎄 겨울 선물(1월 31일까지) · 모든 이장님께 하나씩 드려요. 마을이 크리스마스 분위기로 반짝이고 행복이 조금 올라요."};
+function isDecM(){return Date.now()<new Date(2027,1,1).getTime()}/* 12/17: 크리스마스 트리 받기를 2027년 1월 31일까지 늘림 */
 function xmasBuilt(){return bList().some(x=>x.type==="lm_xmas")}
 LM3.forEach(L=>{LM3K[L.k]=L;DEFS[L.k]={nm:L.nm,img:L.k,n:L.n,fill:1,m:0,w:0,xp:20,lm:1,tip:"🎓 졸업 선물 · "+L.wh+" · "+L.info+" 세우면 모든 집의 최대 주민이 10% 늘어요."}});
 TCATS.push(["lm","🗼 랜드마크"]);
@@ -2239,9 +2244,9 @@ function lmNextStep(){const p=pop();return LM3_STEPS.find(x=>p<x)}
 {const _tl=tcatList;tcatList=function(c){if(c==="lm")return (isDecM()||xmasBuilt()?["lm_xmas"]:[]).concat(LM3.map(L=>L.k));return _tl(c)}}
 {const _to=tcatOf;tcatOf=function(t){if(LM3K[t]||t==="lm_xmas")return "lm";return _to(t)}}
 {const _il=isLocked;isLocked=function(t){if(t==="lm_xmas")return xmasBuilt()||!isDecM();if(LM3K[t])return !S.grad||lmBuiltList().some(x=>x.type===t)||lmBuiltList().length>=lmAllow();return _il.apply(this,arguments)}}
-{const _lm=lockMsg;lockMsg=function(t){if(t==="lm_xmas")return xmasBuilt()?"크리스마스 트리는 하나만 세울 수 있어요.":"12월에만 받을 수 있는 선물이에요.";if(LM3K[t]){if(!S.grad)return "졸업장을 받으면 세울 수 있어요. 랜드마크는 졸업한 이장님께 드리는 선물이에요.";if(lmBuiltList().some(x=>x.type===t))return "이미 세웠어요. 랜드마크는 종류마다 하나씩만 세울 수 있어요.";const nx=lmNextStep();return nx?"주민 "+nx.toLocaleString()+"명이 되면 랜드마크를 하나 더 세울 수 있어요.":"랜드마크를 모두 세웠어요!"}return _lm(t)}}
-function lmLockShort(t){if(t==="lm_xmas")return xmasBuilt()?"✓ 세웠어요":"🔒 12월에만";if(!S.grad)return "🎓 졸업하면";if(lmBuiltList().some(x=>x.type===t))return "✓ 세웠어요";const nx=lmNextStep();return nx?"🔒 주민 "+nx.toLocaleString()+"명":"🔒"}
-{const _pl=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;const res=_pl.apply(this,arguments);try{if(t==="lm_xmas"&&Object.keys(S.b).length>n0){setTool(null);tlAdd("크리스마스 트리를 세웠어요");save();update();sfx("level");setTimeout(()=>modal("🎄 메리 크리스마스!",'<div style="text-align:center"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:180px;max-width:100%"></div><p>마을 한가운데 크리스마스 트리가 반짝여요! 주민들이 모여 선물을 나누고 <b>행복이 조금 올라요.</b></p><p class="fine">12월이 지나도 트리는 마을에 그대로 남아요.</p>',[{t:"좋아요!"}]),500)}
+{const _lm=lockMsg;lockMsg=function(t){if(t==="lm_xmas")return xmasBuilt()?"크리스마스 트리는 하나만 세울 수 있어요.":"1월 31일까지만 받을 수 있는 선물이었어요.";if(LM3K[t]){if(!S.grad)return "졸업장을 받으면 세울 수 있어요. 랜드마크는 졸업한 이장님께 드리는 선물이에요.";if(lmBuiltList().some(x=>x.type===t))return "이미 세웠어요. 랜드마크는 종류마다 하나씩만 세울 수 있어요.";const nx=lmNextStep();return nx?"주민 "+nx.toLocaleString()+"명이 되면 랜드마크를 하나 더 세울 수 있어요.":"랜드마크를 모두 세웠어요!"}return _lm(t)}}
+function lmLockShort(t){if(t==="lm_xmas")return xmasBuilt()?"✓ 세웠어요":"🔒 기간 끝";if(!S.grad)return "🎓 졸업하면";if(lmBuiltList().some(x=>x.type===t))return "✓ 세웠어요";const nx=lmNextStep();return nx?"🔒 주민 "+nx.toLocaleString()+"명":"🔒"}
+{const _pl=place;place=function(r,c){const t=tool,n0=Object.keys(S.b).length;const res=_pl.apply(this,arguments);try{if(t==="lm_xmas"&&Object.keys(S.b).length>n0){setTool(null);tlAdd("크리스마스 트리를 세웠어요");save();update();sfx("level");setTimeout(()=>modal("🎄 메리 크리스마스!",'<div style="text-align:center"><img src="assets/lm_xmas.webp" alt="크리스마스 트리" style="max-height:180px;max-width:100%"></div><p>마을 한가운데 크리스마스 트리가 반짝여요! 주민들이 모여 선물을 나누고 <b>행복이 조금 올라요.</b></p><p class="fine">1월이 지나도 트리는 마을에 그대로 남아요.</p>',[{t:"좋아요!"}]),500)}
   if(LM3K[t]&&Object.keys(S.b).length>n0){const L=LM3K[t];setTool(null);tlAdd(L.nm+"을(를) 세웠어요");save();update();sfx("level");
   setTimeout(()=>modal("🗼 "+L.nm,'<div style="text-align:center"><img src="assets/'+t+'.webp" alt="'+L.nm+'" style="max-height:170px;max-width:100%"></div><p style="font-size:17px"><b>'+L.wh+'</b></p><p>'+L.info+'</p><p><b>🏠 유명한 건물이 생겨서 마을에 살고 싶은 사람이 늘었어요!</b> 모든 집의 최대 주민이 <b>10%</b> 늘어요. (지금 +'+Math.round((lmBoost()-1)*100)+'%)</p>'+(lmNextStep()&&lmBuiltList().length<LM3.length?'<p class="fine">주민 '+lmNextStep().toLocaleString()+'명이 되면 랜드마크를 하나 더 세울 수 있어요.</p>':''),[{t:"좋아요!"}]),500)}}catch(e){}return res}}
 {const _he=happyExtra;happyExtra=function(){return _he()+(xmasBuilt()?3:0)}}
